@@ -1,0 +1,517 @@
+
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: var(--font-sans); }
+.container { padding: 1.5rem 0; }
+.nav { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 1.5rem; }
+.nav-btn {
+  font-size: 12px; padding: 6px 12px; border-radius: 20px;
+  border: 0.5px solid var(--color-border-secondary);
+  background: var(--color-background-primary);
+  color: var(--color-text-secondary); cursor: pointer;
+  font-family: var(--font-sans); transition: all .15s;
+}
+.nav-btn:hover { background: var(--color-background-secondary); color: var(--color-text-primary); }
+.nav-btn.active { background: var(--color-background-secondary); color: var(--color-text-primary); border-color: var(--color-border-primary); font-weight: 500; }
+.section { display: none; }
+.section.active { display: block; }
+.card {
+  background: var(--color-background-primary);
+  border: 0.5px solid var(--color-border-tertiary);
+  border-radius: var(--border-radius-lg);
+  padding: 1rem 1.25rem; margin-bottom: 12px;
+}
+.card-header { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+.badge {
+  font-size: 11px; padding: 3px 8px; border-radius: 20px; font-weight: 500;
+  white-space: nowrap;
+}
+.badge-purple { background: #EEEDFE; color: #3C3489; }
+.badge-teal { background: #E1F5EE; color: #0F6E56; }
+.badge-amber { background: #FAEEDA; color: #854F0B; }
+.badge-coral { background: #FAECE7; color: #993C1D; }
+.badge-blue { background: #E6F1FB; color: #0C447C; }
+@media (prefers-color-scheme: dark) {
+  .badge-purple { background: #3C3489; color: #CECBF6; }
+  .badge-teal { background: #085041; color: #9FE1CB; }
+  .badge-amber { background: #633806; color: #FAC775; }
+  .badge-coral { background: #712B13; color: #F5C4B3; }
+  .badge-blue { background: #0C447C; color: #B5D4F4; }
+}
+.card-title { font-size: 15px; font-weight: 500; color: var(--color-text-primary); }
+.card-desc { font-size: 13px; color: var(--color-text-secondary); margin-bottom: 10px; line-height: 1.6; }
+.code-block {
+  background: var(--color-background-secondary);
+  border: 0.5px solid var(--color-border-tertiary);
+  border-radius: var(--border-radius-md);
+  padding: 10px 12px;
+  font-family: var(--font-mono); font-size: 12px; line-height: 1.7;
+  color: var(--color-text-primary); white-space: pre; overflow-x: auto;
+}
+.kw { color: #534AB7; } /* keyword - purple */
+.fn { color: #0F6E56; } /* function - teal */
+.st { color: #993C1D; } /* string/value - coral */
+.cm { color: var(--color-text-tertiary); font-style: italic; }
+@media (prefers-color-scheme: dark) {
+  .kw { color: #AFA9EC; }
+  .fn { color: #5DCAA5; }
+  .st { color: #F0997B; }
+}
+.tip { font-size: 12px; color: var(--color-text-secondary); margin-top: 8px; padding: 6px 10px; border-left: 2px solid var(--color-border-secondary); border-radius: 0; }
+.ask-btn {
+  font-size: 12px; padding: 5px 10px; border-radius: var(--border-radius-md);
+  border: 0.5px solid var(--color-border-secondary);
+  background: transparent; color: var(--color-text-secondary); cursor: pointer;
+  font-family: var(--font-sans); margin-top: 8px; transition: all .15s;
+}
+.ask-btn:hover { background: var(--color-background-secondary); color: var(--color-text-primary); }
+</style>
+
+<div class="container">
+<h2 class="sr-only">PyTorch 20% keywords used 80% of the time — interactive reference</h2>
+
+<div class="nav">
+  <button class="nav-btn active" onclick="show('tensors')">Tensors</button>
+  <button class="nav-btn" onclick="show('autograd')">Autograd</button>
+  <button class="nav-btn" onclick="show('nn')">nn.Module</button>
+  <button class="nav-btn" onclick="show('training')">Training loop</button>
+  <button class="nav-btn" onclick="show('data')">DataLoader</button>
+  <button class="nav-btn" onclick="show('device')">Device / GPU</button>
+</div>
+
+<!-- TENSORS -->
+<div class="section active" id="tensors">
+
+<div class="card">
+  <div class="card-header">
+    <span class="badge badge-purple">Creation</span>
+    <span class="card-title">torch.tensor / torch.zeros / torch.ones / torch.randn</span>
+  </div>
+  <p class="card-desc">The four ways you create tensors 90% of the time — from data, filled with zeros, ones, or random normal values.</p>
+  <div class="code-block"><span class="kw">import</span> torch
+
+x = torch.<span class="fn">tensor</span>([<span class="st">1.0, 2.0, 3.0</span>])        <span class="cm"># from Python list</span>
+z = torch.<span class="fn">zeros</span>(<span class="st">3, 4</span>)                   <span class="cm"># 3×4 matrix of 0s</span>
+o = torch.<span class="fn">ones</span>(<span class="st">3, 4</span>)                    <span class="cm"># 3×4 matrix of 1s</span>
+r = torch.<span class="fn">randn</span>(<span class="st">3, 4</span>)                   <span class="cm"># random normal N(0,1)</span>
+e = torch.<span class="fn">zeros_like</span>(r)                <span class="cm"># same shape/dtype as r</span></div>
+  <button class="ask-btn" onclick="sendPrompt('When should I use torch.randn vs torch.rand?')">When to use randn vs rand? ↗</button>
+</div>
+
+<div class="card">
+  <div class="card-header">
+    <span class="badge badge-teal">Shape ops</span>
+    <span class="card-title">.shape / .view() / .reshape() / .squeeze() / .unsqueeze()</span>
+  </div>
+  <p class="card-desc">The most common tensor manipulation operations — checking and changing shape without copying data.</p>
+  <div class="code-block">x = torch.<span class="fn">randn</span>(<span class="st">8, 3, 32, 32</span>)       <span class="cm"># batch of 8 images</span>
+
+x.<span class="fn">shape</span>                              <span class="cm"># torch.Size([8, 3, 32, 32])</span>
+x.<span class="fn">view</span>(<span class="st">8, -1</span>)                        <span class="cm"># flatten to (8, 3072)</span>
+x.<span class="fn">reshape</span>(<span class="st">8, 3, -1</span>)                  <span class="cm"># (8, 3, 1024)  safer than view</span>
+
+y = torch.<span class="fn">randn</span>(<span class="st">1, 5, 1</span>)
+y.<span class="fn">squeeze</span>()                           <span class="cm"># removes all size-1 dims → (5,)</span>
+y.<span class="fn">unsqueeze</span>(<span class="st">0</span>)                        <span class="cm"># add dim at axis 0 → (1,1,5,1)</span></div>
+  <p class="tip">Use <code>reshape</code> over <code>view</code> — it works even on non-contiguous tensors.</p>
+</div>
+
+<div class="card">
+  <div class="card-header">
+    <span class="badge badge-amber">Math ops</span>
+    <span class="card-title">@  /  *  +  torch.sum / .mean / .max</span>
+  </div>
+  <p class="card-desc">Element-wise and matrix operations. The <code>@</code> operator is matrix multiply.</p>
+  <div class="code-block">a = torch.<span class="fn">randn</span>(<span class="st">3, 4</span>)
+b = torch.<span class="fn">randn</span>(<span class="st">4, 5</span>)
+
+c = a <span class="kw">@</span> b                            <span class="cm"># matrix multiply → (3, 5)</span>
+d = a <span class="kw">*</span> a                            <span class="cm"># element-wise square</span>
+
+a.<span class="fn">sum</span>()                              <span class="cm"># scalar sum of all elements</span>
+a.<span class="fn">sum</span>(<span class="st">dim=1</span>)                         <span class="cm"># sum along rows → (3,)</span>
+a.<span class="fn">mean</span>(<span class="st">dim=0</span>, keepdim=<span class="kw">True</span>)         <span class="cm"># mean per column, keep shape</span>
+a.<span class="fn">max</span>()                              <span class="cm"># largest value</span>
+a.<span class="fn">argmax</span>(<span class="st">dim=1</span>)                      <span class="cm"># index of max per row</span></div>
+</div>
+
+<div class="card">
+  <div class="card-header">
+    <span class="badge badge-coral">Dtype / cast</span>
+    <span class="card-title">.float() / .long() / .to(dtype=)</span>
+  </div>
+  <p class="card-desc">Most networks expect <code>float32</code>; labels need <code>int64</code>. Casting is a daily chore.</p>
+  <div class="code-block">x = torch.<span class="fn">tensor</span>([<span class="st">1, 2, 3</span>])          <span class="cm"># int64 by default</span>
+x.<span class="fn">float</span>()                            <span class="cm"># → float32  (shortcut)</span>
+x.<span class="fn">long</span>()                             <span class="cm"># → int64    (for labels)</span>
+x.<span class="fn">to</span>(dtype=torch.<span class="st">float16</span>)           <span class="cm"># half precision</span>
+x.<span class="fn">item</span>()                             <span class="cm"># tensor → Python scalar</span>
+x.<span class="fn">numpy</span>()                            <span class="cm"># tensor → NumPy array (CPU only)</span></div>
+</div>
+
+</div>
+
+<!-- AUTOGRAD -->
+<div class="section" id="autograd">
+
+<div class="card">
+  <div class="card-header">
+    <span class="badge badge-purple">Core</span>
+    <span class="card-title">requires_grad / .backward() / .grad</span>
+  </div>
+  <p class="card-desc">The autograd trio. Mark a tensor to track gradients, run backward, then read gradients from <code>.grad</code>.</p>
+  <div class="code-block">x = torch.<span class="fn">tensor</span>([<span class="st">2.0</span>], requires_grad=<span class="kw">True</span>)
+y = x <span class="kw">**</span> <span class="st">3</span>                           <span class="cm"># y = x³</span>
+y.<span class="fn">backward</span>()                         <span class="cm"># compute dy/dx</span>
+x.grad                               <span class="cm"># tensor([12.]) = 3x² at x=2</span></div>
+  <p class="tip">Every operation on a <code>requires_grad</code> tensor is recorded in a computation graph. <code>.backward()</code> walks it backwards.</p>
+  <button class="ask-btn" onclick="sendPrompt('Explain PyTorch autograd computation graph in detail')">Explain the computation graph ↗</button>
+</div>
+
+<div class="card">
+  <div class="card-header">
+    <span class="badge badge-teal">No grad</span>
+    <span class="card-title">torch.no_grad() / .detach()</span>
+  </div>
+  <p class="card-desc">Skip gradient tracking during inference or when you need a plain tensor value — saves memory and compute.</p>
+  <div class="code-block"><span class="kw">with</span> torch.<span class="fn">no_grad</span>():              <span class="cm"># disables grad tracking globally</span>
+    output = model(x)                <span class="cm"># no graph built → faster/cheaper</span>
+
+val = loss.<span class="fn">detach</span>()                 <span class="cm"># tensor copy, no grad attached</span>
+val = loss.<span class="fn">item</span>()                   <span class="cm"># Python float — most common for logging</span></div>
+  <p class="tip">Always wrap your validation loop in <code>torch.no_grad()</code> — it halves memory use during eval.</p>
+</div>
+
+<div class="card">
+  <div class="card-header">
+    <span class="badge badge-amber">Optimizer step</span>
+    <span class="card-title">optimizer.zero_grad() → loss.backward() → optimizer.step()</span>
+  </div>
+  <p class="card-desc">The sacred three-line update. Must be in this exact order every iteration.</p>
+  <div class="code-block">optimizer.<span class="fn">zero_grad</span>()              <span class="cm"># 1. clear old gradients</span>
+loss.<span class="fn">backward</span>()                     <span class="cm"># 2. compute new gradients</span>
+optimizer.<span class="fn">step</span>()                    <span class="cm"># 3. update weights</span></div>
+  <p class="tip">Forgetting <code>zero_grad()</code> accumulates gradients across batches — a very common bug.</p>
+</div>
+
+</div>
+
+<!-- NN MODULE -->
+<div class="section" id="nn">
+
+<div class="card">
+  <div class="card-header">
+    <span class="badge badge-purple">Defining</span>
+    <span class="card-title">nn.Module + __init__ + forward()</span>
+  </div>
+  <p class="card-desc">Every custom network subclasses <code>nn.Module</code>. Define layers in <code>__init__</code>, wire them in <code>forward</code>.</p>
+  <div class="code-block"><span class="kw">import</span> torch.nn <span class="kw">as</span> nn
+
+<span class="kw">class</span> <span class="fn">MLP</span>(nn.Module):
+    <span class="kw">def</span> <span class="fn">__init__</span>(self):
+        <span class="fn">super</span>().__init__()
+        self.fc1 = nn.<span class="fn">Linear</span>(<span class="st">784, 256</span>)
+        self.fc2 = nn.<span class="fn">Linear</span>(<span class="st">256, 10</span>)
+        self.relu = nn.<span class="fn">ReLU</span>()
+
+    <span class="kw">def</span> <span class="fn">forward</span>(self, x):
+        x = self.<span class="fn">relu</span>(self.<span class="fn">fc1</span>(x))
+        <span class="kw">return</span> self.<span class="fn">fc2</span>(x)
+
+model = <span class="fn">MLP</span>()</div>
+  <button class="ask-btn" onclick="sendPrompt('What is the difference between nn.Module and nn.Sequential in PyTorch?')">Module vs Sequential? ↗</button>
+</div>
+
+<div class="card">
+  <div class="card-header">
+    <span class="badge badge-teal">Layers</span>
+    <span class="card-title">nn.Linear / nn.Conv2d / nn.BatchNorm2d / nn.Dropout</span>
+  </div>
+  <p class="card-desc">The four layers that appear in nearly every architecture.</p>
+  <div class="code-block">nn.<span class="fn">Linear</span>(<span class="st">in_features=256, out_features=128</span>)
+<span class="cm"># fully-connected; adds bias automatically</span>
+
+nn.<span class="fn">Conv2d</span>(<span class="st">in_channels=3, out_channels=32,
+          kernel_size=3, padding=1</span>)
+<span class="cm"># 2D conv; padding=1 preserves spatial size</span>
+
+nn.<span class="fn">BatchNorm2d</span>(<span class="st">num_features=32</span>)
+<span class="cm"># normalizes over batch — goes after conv, before activation</span>
+
+nn.<span class="fn">Dropout</span>(<span class="st">p=0.5</span>)
+<span class="cm"># randomly zeros half the activations during training only</span></div>
+  <p class="tip"><code>Dropout</code> is automatically disabled during <code>model.eval()</code> — no manual flag needed.</p>
+</div>
+
+<div class="card">
+  <div class="card-header">
+    <span class="badge badge-amber">Activations</span>
+    <span class="card-title">F.relu / torch.sigmoid / torch.softmax / nn.GELU</span>
+  </div>
+  <p class="card-desc">Non-linearities are what give networks expressive power.</p>
+  <div class="code-block"><span class="kw">import</span> torch.nn.functional <span class="kw">as</span> F
+
+F.<span class="fn">relu</span>(x)                           <span class="cm"># max(0, x) — most common hidden layer</span>
+torch.<span class="fn">sigmoid</span>(x)                    <span class="cm"># squash to [0,1] — binary output</span>
+torch.<span class="fn">softmax</span>(x, dim=<span class="st">-1</span>)           <span class="cm"># probabilities summing to 1</span>
+F.<span class="fn">gelu</span>(x)                           <span class="cm"># used in transformers (BERT, GPT)</span>
+F.<span class="fn">tanh</span>(x)                           <span class="cm"># squash to [-1,1]</span></div>
+</div>
+
+<div class="card">
+  <div class="card-header">
+    <span class="badge badge-coral">Sequential</span>
+    <span class="card-title">nn.Sequential</span>
+  </div>
+  <p class="card-desc">Stack layers without writing a custom <code>forward()</code> — great for simple linear pipelines.</p>
+  <div class="code-block">model = nn.<span class="fn">Sequential</span>(
+    nn.<span class="fn">Linear</span>(<span class="st">784, 256</span>),
+    nn.<span class="fn">ReLU</span>(),
+    nn.<span class="fn">Dropout</span>(<span class="st">0.3</span>),
+    nn.<span class="fn">Linear</span>(<span class="st">256, 10</span>)
+)
+<span class="cm"># call it like any module:</span>
+output = <span class="fn">model</span>(x)</div>
+</div>
+
+</div>
+
+<!-- TRAINING LOOP -->
+<div class="section" id="training">
+
+<div class="card">
+  <div class="card-header">
+    <span class="badge badge-purple">Loss</span>
+    <span class="card-title">nn.CrossEntropyLoss / nn.MSELoss / nn.BCEWithLogitsLoss</span>
+  </div>
+  <p class="card-desc">Pick your loss based on the task. These three cover 95% of cases.</p>
+  <div class="code-block">criterion = nn.<span class="fn">CrossEntropyLoss</span>()
+<span class="cm"># multi-class classification; expects raw logits + int labels</span>
+<span class="cm"># internally applies log-softmax</span>
+
+criterion = nn.<span class="fn">MSELoss</span>()
+<span class="cm"># regression — mean squared error</span>
+
+criterion = nn.<span class="fn">BCEWithLogitsLoss</span>()
+<span class="cm"># binary classification; expects raw logits</span>
+<span class="cm"># more numerically stable than BCE + sigmoid separately</span></div>
+  <button class="ask-btn" onclick="sendPrompt('When should I use BCELoss vs BCEWithLogitsLoss in PyTorch?')">BCE vs BCEWithLogits? ↗</button>
+</div>
+
+<div class="card">
+  <div class="card-header">
+    <span class="badge badge-teal">Optimizer</span>
+    <span class="card-title">torch.optim.Adam / SGD</span>
+  </div>
+  <p class="card-desc">Adam is the default choice. SGD with momentum is still preferred for vision models.</p>
+  <div class="code-block"><span class="kw">import</span> torch.optim <span class="kw">as</span> optim
+
+optimizer = optim.<span class="fn">Adam</span>(
+    model.<span class="fn">parameters</span>(),
+    lr=<span class="st">1e-3</span>,
+    weight_decay=<span class="st">1e-4</span>           <span class="cm"># L2 regularisation</span>
+)
+
+optimizer = optim.<span class="fn">SGD</span>(
+    model.<span class="fn">parameters</span>(),
+    lr=<span class="st">0.01</span>, momentum=<span class="st">0.9</span>
+)</div>
+</div>
+
+<div class="card">
+  <div class="card-header">
+    <span class="badge badge-amber">Full loop</span>
+    <span class="card-title">Complete training + eval loop pattern</span>
+  </div>
+  <p class="card-desc">The canonical PyTorch training loop — memorize this skeleton.</p>
+  <div class="code-block"><span class="kw">for</span> epoch <span class="kw">in</span> <span class="fn">range</span>(<span class="st">num_epochs</span>):
+
+    <span class="cm">## ── TRAINING ──────────────────────────────</span>
+    model.<span class="fn">train</span>()
+    <span class="kw">for</span> X, y <span class="kw">in</span> train_loader:
+        X, y = X.<span class="fn">to</span>(device), y.<span class="fn">to</span>(device)
+
+        optimizer.<span class="fn">zero_grad</span>()
+        out  = <span class="fn">model</span>(X)
+        loss = <span class="fn">criterion</span>(out, y)
+        loss.<span class="fn">backward</span>()
+        optimizer.<span class="fn">step</span>()
+
+    <span class="cm">## ── VALIDATION ────────────────────────────</span>
+    model.<span class="fn">eval</span>()
+    <span class="kw">with</span> torch.<span class="fn">no_grad</span>():
+        <span class="kw">for</span> X, y <span class="kw">in</span> val_loader:
+            out = <span class="fn">model</span>(X.<span class="fn">to</span>(device))
+            <span class="cm"># compute accuracy / log loss ...</span></div>
+  <p class="tip"><code>model.train()</code> enables Dropout/BN training mode. <code>model.eval()</code> disables them. Never skip these switches.</p>
+</div>
+
+<div class="card">
+  <div class="card-header">
+    <span class="badge badge-coral">Save / load</span>
+    <span class="card-title">torch.save / torch.load / state_dict()</span>
+  </div>
+  <p class="card-desc">Always save the <code>state_dict</code>, not the whole model — it's portable across code changes.</p>
+  <div class="code-block"><span class="cm"># Save</span>
+torch.<span class="fn">save</span>(model.<span class="fn">state_dict</span>(), <span class="st">"model.pt"</span>)
+
+<span class="cm"># Load</span>
+model = <span class="fn">MLP</span>()                       <span class="cm"># instantiate first</span>
+model.<span class="fn">load_state_dict</span>(
+    torch.<span class="fn">load</span>(<span class="st">"model.pt"</span>, map_location=<span class="st">"cpu"</span>)
+)
+model.<span class="fn">eval</span>()</div>
+</div>
+
+</div>
+
+<!-- DATALOADER -->
+<div class="section" id="data">
+
+<div class="card">
+  <div class="card-header">
+    <span class="badge badge-purple">Dataset</span>
+    <span class="card-title">torch.utils.data.Dataset (custom)</span>
+  </div>
+  <p class="card-desc">Subclass <code>Dataset</code> and implement three methods — that's all PyTorch needs to iterate your data.</p>
+  <div class="code-block"><span class="kw">from</span> torch.utils.data <span class="kw">import</span> Dataset
+
+<span class="kw">class</span> <span class="fn">MyDataset</span>(Dataset):
+    <span class="kw">def</span> <span class="fn">__init__</span>(self, X, y):
+        self.X = X
+        self.y = y
+
+    <span class="kw">def</span> <span class="fn">__len__</span>(self):           <span class="cm"># total samples</span>
+        <span class="kw">return</span> <span class="fn">len</span>(self.X)
+
+    <span class="kw">def</span> <span class="fn">__getitem__</span>(self, idx):  <span class="cm"># one sample by index</span>
+        <span class="kw">return</span> self.X[idx], self.y[idx]</div>
+  <button class="ask-btn" onclick="sendPrompt('What transforms should I use with PyTorch image datasets?')">Common image transforms? ↗</button>
+</div>
+
+<div class="card">
+  <div class="card-header">
+    <span class="badge badge-teal">DataLoader</span>
+    <span class="card-title">DataLoader — batching, shuffling, workers</span>
+  </div>
+  <p class="card-desc">Wraps your Dataset to produce batches. Most important arguments are <code>batch_size</code>, <code>shuffle</code>, and <code>num_workers</code>.</p>
+  <div class="code-block"><span class="kw">from</span> torch.utils.data <span class="kw">import</span> DataLoader
+
+train_loader = <span class="fn">DataLoader</span>(
+    dataset     = train_ds,
+    batch_size  = <span class="st">32</span>,
+    shuffle     = <span class="kw">True</span>,          <span class="cm"># always True for training</span>
+    num_workers = <span class="st">4</span>,            <span class="cm"># parallel data loading</span>
+    pin_memory  = <span class="kw">True</span>          <span class="cm"># faster GPU transfer</span>
+)
+
+val_loader = <span class="fn">DataLoader</span>(val_ds, batch_size=<span class="st">64</span>, shuffle=<span class="kw">False</span>)</div>
+  <p class="tip"><code>pin_memory=True</code> combined with <code>.to(device, non_blocking=True)</code> overlaps CPU→GPU copy with computation.</p>
+</div>
+
+<div class="card">
+  <div class="card-header">
+    <span class="badge badge-amber">Built-in datasets</span>
+    <span class="card-title">torchvision.datasets / torchtext / torchaudio</span>
+  </div>
+  <p class="card-desc">Most benchmarks are one import away — no custom Dataset needed.</p>
+  <div class="code-block"><span class="kw">from</span> torchvision <span class="kw">import</span> datasets, transforms
+
+transform = transforms.<span class="fn">Compose</span>([
+    transforms.<span class="fn">ToTensor</span>(),
+    transforms.<span class="fn">Normalize</span>((<span class="st">0.5,</span>), (<span class="st">0.5,</span>))
+])
+
+train_ds = datasets.<span class="fn">MNIST</span>(
+    root=<span class="st">"./data"</span>, train=<span class="kw">True</span>,
+    transform=transform, download=<span class="kw">True</span>
+)</div>
+</div>
+
+</div>
+
+<!-- DEVICE / GPU -->
+<div class="section" id="device">
+
+<div class="card">
+  <div class="card-header">
+    <span class="badge badge-purple">Device setup</span>
+    <span class="card-title">torch.device / .to(device)</span>
+  </div>
+  <p class="card-desc">The standard pattern for writing device-agnostic code that runs on CPU, CUDA, or Apple MPS.</p>
+  <div class="code-block"><span class="cm"># Pick best available device (write once, run anywhere)</span>
+device = torch.device(
+    <span class="st">"cuda"</span>    <span class="kw">if</span> torch.cuda.<span class="fn">is_available</span>()  <span class="kw">else</span>
+    <span class="st">"mps"</span>     <span class="kw">if</span> torch.backends.mps.<span class="fn">is_available</span>() <span class="kw">else</span>
+    <span class="st">"cpu"</span>
+)
+
+<span class="cm"># Move model and data to device</span>
+model = model.<span class="fn">to</span>(device)
+X, y = X.<span class="fn">to</span>(device), y.<span class="fn">to</span>(device)</div>
+  <button class="ask-btn" onclick="sendPrompt('What is the difference between CUDA and MPS in PyTorch?')">CUDA vs MPS? ↗</button>
+</div>
+
+<div class="card">
+  <div class="card-header">
+    <span class="badge badge-teal">Inference</span>
+    <span class="card-title">model.eval() + torch.no_grad() + argmax</span>
+  </div>
+  <p class="card-desc">The correct inference pattern — three things that must all be in place.</p>
+  <div class="code-block">model.<span class="fn">eval</span>()
+
+<span class="kw">with</span> torch.<span class="fn">no_grad</span>():
+    logits = <span class="fn">model</span>(X.<span class="fn">to</span>(device))
+    probs  = torch.<span class="fn">softmax</span>(logits, dim=<span class="st">-1</span>)
+    preds  = logits.<span class="fn">argmax</span>(dim=<span class="st">-1</span>)         <span class="cm"># predicted class</span>
+
+<span class="cm"># Accuracy</span>
+acc = (preds == y.<span class="fn">to</span>(device)).<span class="fn">float</span>().<span class="fn">mean</span>()
+<span class="fn">print</span>(<span class="fn">f</span><span class="st">"Accuracy: {acc.item():.2%}"</span>)</div>
+</div>
+
+<div class="card">
+  <div class="card-header">
+    <span class="badge badge-amber">Scheduler</span>
+    <span class="card-title">torch.optim.lr_scheduler</span>
+  </div>
+  <p class="card-desc">Decay the learning rate during training. <code>StepLR</code> and <code>CosineAnnealingLR</code> are the two you'll use most.</p>
+  <div class="code-block">scheduler = optim.lr_scheduler.<span class="fn">StepLR</span>(
+    optimizer, step_size=<span class="st">10</span>, gamma=<span class="st">0.5</span>  <span class="cm"># halve LR every 10 epochs</span>
+)
+scheduler = optim.lr_scheduler.<span class="fn">CosineAnnealingLR</span>(
+    optimizer, T_max=<span class="st">50</span>                 <span class="cm"># cosine decay over 50 epochs</span>
+)
+
+<span class="cm"># Call at end of each epoch (not each batch)</span>
+scheduler.<span class="fn">step</span>()</div>
+</div>
+
+<div class="card">
+  <div class="card-header">
+    <span class="badge badge-coral">Seed / reproducibility</span>
+    <span class="card-title">torch.manual_seed / torch.backends.cudnn</span>
+  </div>
+  <p class="card-desc">Make experiments reproducible with a single seed block.</p>
+  <div class="code-block"><span class="kw">import</span> random, numpy <span class="kw">as</span> np
+
+torch.<span class="fn">manual_seed</span>(<span class="st">42</span>)
+np.random.<span class="fn">seed</span>(<span class="st">42</span>)
+random.<span class="fn">seed</span>(<span class="st">42</span>)
+torch.backends.cudnn.deterministic = <span class="kw">True</span>
+torch.backends.cudnn.benchmark     = <span class="kw">False</span></div>
+  <p class="tip">Set <code>benchmark=True</code> in production (faster) but <code>False</code> for reproducible research.</p>
+</div>
+
+</div>
+
+</div>
+
+<script>
+function show(id) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  event.target.classList.add('active');
+}
+</script>
