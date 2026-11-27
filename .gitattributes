@@ -1,0 +1,6 @@
+opencv/chapter12/opencv_bootcamp_assets_NB14.zip filter=lfs diff=lfs merge=lfs -text
+opencv/chapter12/model/pose_iter_160000.caffemodel filter=lfs diff=lfs merge=lfs -text
+opencv/chapter11/opencv_bootcamp_assets_NB13.zip filter=lfs diff=lfs merge=lfs -text
+opencv/chapter11/models/ssd_mobilenet_v2_coco_2018_03_29/frozen_inference_graph.pb filter=lfs diff=lfs merge=lfs -text
+opencv/chapter9/opencv_bootcamp_assets_NB11.zip filter=lfs diff=lfs merge=lfs -text
+opencv/chapter9/goturn.caffemodel filter=lfs diff=lfs merge=lfs -text
